@@ -19,7 +19,7 @@
         <!-- Navigation -->
         <nav class="bg-white border-b border-gray-100 sticky top-0 z-50 py-2">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between h-16">
+                <div class="flex items-center justify-between h-16 gap-3">
                     <!-- Logo -->
                     <div class="shrink-0 flex items-center">
                         @if(auth()->check() && auth()->user()->role === 'admin')
@@ -34,15 +34,42 @@
                         <!-- Clickable Logo for Users/Guests -->
                         <a href="{{ route('home') }}" class="flex items-center gap-2">
                             <div class="bg-orange-600 p-1.5 rounded-lg shadow-sm font-bold text-white text-xs">
-                                SK
+                                KS
                             </div>
-                            <span class="text-xl font-bold text-gray-900 tracking-tight">KhilafStore</span>
+                            <span class="text-xl font-bold text-gray-900 tracking-tight hidden sm:inline">KhilafStore</span>
                         </a>
                         @endif
                     </div>
 
+                    <!-- Search Bar (User/Guest only) -->
+                    @if(!auth()->check() || auth()->user()->role !== 'admin')
+                    <form action="{{ route('products.index') }}" method="GET" class="flex-1 max-w-xl mx-2 sm:mx-4">
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-400 group-focus-within:text-orange-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                            </div>
+                            <input
+                                type="text"
+                                name="search"
+                                value="{{ request('search') }}"
+                                placeholder="Cari produk..."
+                                class="w-full pl-9 pr-8 py-2 text-sm bg-gray-100 border border-transparent rounded-xl focus:outline-none focus:bg-white focus:border-orange-400 focus:ring-2 focus:ring-orange-100 transition placeholder-gray-400"
+                            >
+                            @if(request('search'))
+                            <a href="{{ route('products.index') }}" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition" title="Hapus pencarian">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </a>
+                            @endif
+                        </div>
+                    </form>
+                    @endif
+
                     <!-- Profile Section -->
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1 sm:gap-3 shrink-0">
                         @if(auth()->check() && auth()->user()->role === 'admin')
                         <!-- Admin Profile Synchronization -->
                         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 pl-4 border-l border-gray-100 group">
@@ -53,6 +80,21 @@
                             <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=f97316&color=fff" alt="Profile" class="w-9 h-9 rounded-full border-2 border-orange-50 group-hover:border-orange-500 transition flex-shrink-0">
                         </a>
                         @else
+                        <!-- Cart Icon for Regular Users -->
+                        @php $cartCount = count(session()->get('cart', [])); @endphp
+                        <a href="{{ route('cart.index') }}"
+                           class="relative p-2 {{ request()->routeIs('cart*') ? 'text-orange-600 bg-orange-50' : 'text-gray-500 hover:text-orange-600 hover:bg-gray-100' }} rounded-full transition"
+                           title="Keranjang Belanja">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                            @if($cartCount > 0)
+                            <span class="absolute -top-0.5 -right-0.5 bg-orange-500 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full leading-none">
+                                {{ $cartCount > 9 ? '9+' : $cartCount }}
+                            </span>
+                            @endif
+                        </a>
+
                         <!-- Regular User Profile Icon -->
                         <a href="{{ route('profile.index') }}" 
                            class="p-2 {{ request()->routeIs('profile*') ? 'text-orange-600 bg-orange-50' : 'text-gray-500 hover:text-orange-600 hover:bg-gray-100' }} rounded-full transition" 
@@ -82,7 +124,7 @@
                     <div class="col-span-2">
                         <a href="{{ route('home') }}" class="flex items-center gap-2 mb-6">
                             <div class="bg-orange-600 p-1.5 rounded-lg font-bold text-white text-xs">
-                                SK
+                                KS
                             </div>
                             <span class="text-xl font-bold text-gray-900 tracking-tight">KhilafStore</span>
                         </a>

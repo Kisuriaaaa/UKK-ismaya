@@ -40,7 +40,7 @@
         <div>
             <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">Shop by Category</h2>
         </div>
-        <a href="{{ route('products.index') }}" class="text-sm font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group">
+        <a href="{{ route('products.index') }}" class="text-sm font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 group">
             View All 
             <svg class="w-4 h-4 group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4 4H3"></path></svg>
         </a>

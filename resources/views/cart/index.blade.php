@@ -46,13 +46,23 @@
                             <a href="#">{{ $details['name'] }}</a>
                         </h3>
                         <p class="text-xs text-gray-500 mt-1">Variasi: -</p>
-                        <div class="md:hidden mt-2 font-bold text-orange-500">Rp {{ number_format($details['price'], 0, ',', '.') }}</div>
+                        <div class="md:hidden mt-2">
+                            <span class="font-bold text-orange-500">Rp {{ number_format($details['price'], 0, ',', '.') }}</span>
+                            @if(!empty($details['discount']) && $details['discount'] > 0)
+                                <span class="text-xs text-gray-400 line-through ml-1">Rp {{ number_format($details['original_price'], 0, ',', '.') }}</span>
+                                <span class="text-[10px] bg-orange-100 text-orange-600 font-bold px-1 rounded ml-1">-{{ $details['discount'] }}%</span>
+                            @endif
+                        </div>
                     </div>
                 </div>
 
                 <!-- Unit Price (Desktop) -->
-                <div class="hidden md:block col-span-2 text-center text-gray-600">
-                    Rp {{ number_format($details['price'], 0, ',', '.') }}
+                <div class="hidden md:block col-span-2 text-center">
+                    <div class="font-semibold text-orange-500">Rp {{ number_format($details['price'], 0, ',', '.') }}</div>
+                    @if(!empty($details['discount']) && $details['discount'] > 0)
+                        <div class="text-xs text-gray-400 line-through">Rp {{ number_format($details['original_price'], 0, ',', '.') }}</div>
+                        <span class="text-[10px] bg-orange-100 text-orange-600 font-bold px-1 rounded">-{{ $details['discount'] }}%</span>
+                    @endif
                 </div>
 
                 <!-- Quantity -->
@@ -83,7 +93,7 @@
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
                 Voucher Toko
             </div>
-            <button class="text-blue-600 text-sm hover:underline">Gunakan/masukkan kode</button>
+            <button class="text-orange-600 text-sm hover:underline">Gunakan/masukkan kode</button>
         </div>
 
         <!-- Bottom Bar (Sticky) -->

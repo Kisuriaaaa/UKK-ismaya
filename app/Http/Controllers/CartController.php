@@ -22,14 +22,22 @@ class CartController extends Controller
         $cart = session()->get('cart', []);
         $quantity = $request->input('quantity', 1);
 
+        // Validate requested quantity against stock
+        $currentInCart = isset($cart[$id]) ? $cart[$id]['quantity'] : 0;
+        if (($currentInCart + $quantity) > $product->stock) {
+            return redirect()->back()->with('error', 'Stok produk tidak mencukupi. Stok tersedia: ' . $product->stock);
+        }
+
         if (isset($cart[$id])) {
             $cart[$id]['quantity'] += $quantity;
         } else {
             $cart[$id] = [
-                "name" => $product->name,
-                "quantity" => $quantity,
-                "price" => $product->price,
-                "image" => $product->image
+                "name"           => $product->name,
+                "quantity"       => $quantity,
+                "price"          => $product->discounted_price,  // harga setelah diskon
+                "original_price" => $product->price,             // harga asli untuk tampilan coret
+                "discount"       => $product->discount,
+                "image"          => $product->image
             ];
         }
 
@@ -71,6 +79,15 @@ class CartController extends Controller
             return redirect()->route('cart.index')->with('error', 'Keranjang Anda kosong.');
         }
 
+        // Validate stock availability for all items before processing
+        foreach ($cart as $productId => $item) {
+            $product = \App\Models\Product::find($productId);
+            if (!$product || $product->stock < $item['quantity']) {
+                $productName = $product ? $product->name : 'Unknown';
+                return redirect()->route('cart.index')->with('error', 'Stok produk "' . $productName . '" tidak mencukupi. Silakan perbarui keranjang Anda.');
+            }
+        }
+
         $total = 0;
         foreach ($cart as $item) {
             $total += $item['price'] * $item['quantity'];
@@ -80,17 +97,20 @@ class CartController extends Controller
         $order = \App\Models\Order::create([
             'user_id' => auth()->id(),
             'order_number' => 'ORD-' . strtoupper(uniqid()),
-            'total_price' => $total, // In real app, include shipping cost here
+            'total_price' => $total,
             'status' => 'pending',
         ]);
 
-        // Create order items
+        // Create order items and decrement stock
         foreach ($cart as $productId => $item) {
             $order->items()->create([
                 'product_id' => $productId,
                 'quantity' => $item['quantity'],
                 'price' => $item['price'],
             ]);
+
+            // Decrement product stock
+            \App\Models\Product::where('id', $productId)->decrement('stock', $item['quantity']);
         }
 
         // Clear cart
@@ -105,22 +125,22 @@ class CartController extends Controller
         $cart = session()->get('cart', []);
         $quantity = $request->input('quantity', 1);
 
-        // Logic for Buy Now:
-        // Option A: Replace cart with just this item (Aggressive)
-        // Option B: Add to cart and go to checkout (Standard)
-        // Let's go with Option B but clear cart first if we want "Just this item" 
-        // OR just add it. Shopee usually adds it. 
-        // BUT user said "jika beli dia langsung masuk ke menu pembayaran".
-        // Let's just add it to cart and redirect to checkout.
-        
+        // Validate requested quantity against stock
+        $currentInCart = isset($cart[$id]) ? $cart[$id]['quantity'] : 0;
+        if (($currentInCart + $quantity) > $product->stock) {
+            return redirect()->back()->with('error', 'Stok produk tidak mencukupi. Stok tersedia: ' . $product->stock);
+        }
+
         if (isset($cart[$id])) {
             $cart[$id]['quantity'] += $quantity;
         } else {
             $cart[$id] = [
-                "name" => $product->name,
-                "quantity" => $quantity,
-                "price" => $product->price,
-                "image" => $product->image
+                "name"           => $product->name,
+                "quantity"       => $quantity,
+                "price"          => $product->discounted_price,  // harga setelah diskon
+                "original_price" => $product->price,             // harga asli untuk tampilan coret
+                "discount"       => $product->discount,
+                "image"          => $product->image
             ];
         }
 

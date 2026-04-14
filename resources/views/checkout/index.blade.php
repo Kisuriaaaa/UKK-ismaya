@@ -46,8 +46,14 @@
                                 <p class="text-sm text-gray-500">Variasi: -</p>
                             </div>
                             <div class="text-right">
-                                <p class="text-sm text-gray-500">Rp {{ number_format($details['price'], 0, ',', '.') }}</p>
-                                <p class="text-sm text-gray-500">x {{ $details['quantity'] }}</p>
+                                <div class="flex flex-col items-end">
+                                    <span class="text-sm font-semibold text-orange-600">Rp {{ number_format($details['price'], 0, ',', '.') }}</span>
+                                    @if(!empty($details['discount']) && $details['discount'] > 0)
+                                        <span class="text-xs text-gray-400 line-through">Rp {{ number_format($details['original_price'], 0, ',', '.') }}</span>
+                                        <span class="text-[10px] bg-orange-100 text-orange-600 font-bold px-1 rounded mt-0.5">-{{ $details['discount'] }}%</span>
+                                    @endif
+                                </div>
+                                <p class="text-sm text-gray-500 mt-1">x {{ $details['quantity'] }}</p>
                                 <p class="text-base font-bold text-gray-900 mt-1">Rp {{ number_format($details['price'] * $details['quantity'], 0, ',', '.') }}</p>
                             </div>
                         </li>
